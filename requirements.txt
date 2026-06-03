@@ -1,0 +1,30 @@
+# Core dependencies
+torch>=2.1.0
+transformers>=4.36.0
+accelerate>=0.25.0
+sentencepiece>=0.1.99
+protobuf>=4.25.0
+
+# Image generation
+diffusers>=0.25.0
+safetensors>=0.4.0
+
+# Quantization
+bitsandbytes>=0.41.0
+optimum>=1.16.0
+
+# ONNX Runtime (ROCm)
+# onnxruntime-rocm  # Install separately: pip install onnxruntime-rocm
+
+# Utilities
+numpy>=1.24.0
+Pillow>=10.0.0
+tqdm>=4.65.0
+
+# Testing
+pytest>=7.4.0
+pytest-cov>=4.1.0
+
+# Development
+black>=23.0.0
+ruff>=0.1.0

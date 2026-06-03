@@ -1,0 +1,42 @@
+version: "3.8"
+
+services:
+  inference:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.rocm
+    container_name: amd-toolkit-inference
+    devices:
+      - /dev/kfd:/dev/kfd
+      - /dev/dri:/dev/dri
+    group_add:
+      - video
+      - render
+    ipc: host
+    cap_add:
+      - SYS_PTRACE
+    security_opt:
+      - seccomp:unconfined
+    volumes:
+      - ../:/workspace
+      - ~/.cache/huggingface:/root/.cache/huggingface
+    environment:
+      - HIP_VISIBLE_DEVICES=0
+      - HSA_OVERRIDE_GFX_VERSION=11.0.0
+    command: python examples/llm_inference.py
+
+  benchmark:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.rocm
+    container_name: amd-toolkit-benchmark
+    devices:
+      - /dev/kfd:/dev/kfd
+      - /dev/dri:/dev/dri
+    group_add:
+      - video
+      - render
+    ipc: host
+    volumes:
+      - ../:/workspace
+    command: python examples/benchmark_suite.py

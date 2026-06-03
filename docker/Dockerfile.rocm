@@ -1,0 +1,38 @@
+# AMD ROCm PyTorch Container
+# Optimized for AI inference on AMD GPUs
+
+FROM rocm/pytorch:latest
+
+LABEL maintainer="Zein <zeinking08@gmail.com>"
+LABEL description="AMD AI Inference Toolkit with ROCm"
+
+# Set ROCm environment
+ENV PATH=$PATH:/opt/rocm/bin
+ENV LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/opt/rocm/lib
+ENV HIP_VISIBLE_DEVICES=0
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    git \
+    wget \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set working directory
+WORKDIR /workspace
+
+# Copy requirements first (Docker cache optimization)
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy project
+COPY . .
+
+# Install package
+RUN pip install -e .
+
+# Verify GPU
+RUN python scripts/verify_gpu.py || echo "GPU verification failed — will work at runtime"
+
+# Default command
+CMD ["python", "examples/llm_inference.py"]
